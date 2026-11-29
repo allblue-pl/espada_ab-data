@@ -29,7 +29,6 @@ use Override;
  */
 class _TDeviceRequests extends TTable {
     /**
-     *
      * @param _T_TRABData_DeviceRequests $row
      * @return _T_TRABData_DeviceRequests
      */
@@ -38,7 +37,6 @@ class _TDeviceRequests extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABData_DeviceRequests_Insert $row
      * @return _T_TRABData_DeviceRequests_Insert
      */
@@ -47,7 +45,6 @@ class _TDeviceRequests extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABData_DeviceRequests_Update $row
      * @return _T_TRABData_DeviceRequests_Update
      */
@@ -56,7 +53,6 @@ class _TDeviceRequests extends TTable {
     }
 
     /**
-     *
      * @param list<_T_TRABData_DeviceRequests> $rows
      * @return list<_T_TRABData_DeviceRequests>
      */
@@ -65,7 +61,6 @@ class _TDeviceRequests extends TTable {
     }
 
     // /**
-    //  *
     //  * @param array|null $row
     //  * @return _T_TRABData_DeviceRequests|null
     //  */
@@ -84,7 +79,6 @@ class _TDeviceRequests extends TTable {
     // }
 
     /**
-     *
      * @param _T_TRABData_DeviceRequests_Variant $row
      * @return _T_TRABData_DeviceRequests
      */

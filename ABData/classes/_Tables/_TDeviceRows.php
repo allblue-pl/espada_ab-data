@@ -33,7 +33,6 @@ use Override;
  */
 class _TDeviceRows extends TTable {
     /**
-     *
      * @param _T_TRABData_DeviceRows $row
      * @return _T_TRABData_DeviceRows
      */
@@ -42,7 +41,6 @@ class _TDeviceRows extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABData_DeviceRows_Insert $row
      * @return _T_TRABData_DeviceRows_Insert
      */
@@ -51,7 +49,6 @@ class _TDeviceRows extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABData_DeviceRows_Update $row
      * @return _T_TRABData_DeviceRows_Update
      */
@@ -60,7 +57,6 @@ class _TDeviceRows extends TTable {
     }
 
     /**
-     *
      * @param list<_T_TRABData_DeviceRows> $rows
      * @return list<_T_TRABData_DeviceRows>
      */
@@ -69,7 +65,6 @@ class _TDeviceRows extends TTable {
     }
 
     // /**
-    //  *
     //  * @param array|null $row
     //  * @return _T_TRABData_DeviceRows|null
     //  */
@@ -88,7 +83,6 @@ class _TDeviceRows extends TTable {
     // }
 
     /**
-     *
      * @param _T_TRABData_DeviceRows_Variant $row
      * @return _T_TRABData_DeviceRows
      */

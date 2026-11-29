@@ -33,7 +33,6 @@ use Override;
  */
 class _TDeletedRows extends TTable {
     /**
-     *
      * @param _T_TRABData_DeletedRows $row
      * @return _T_TRABData_DeletedRows
      */
@@ -42,7 +41,6 @@ class _TDeletedRows extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABData_DeletedRows_Insert $row
      * @return _T_TRABData_DeletedRows_Insert
      */
@@ -51,7 +49,6 @@ class _TDeletedRows extends TTable {
     }
 
     /**
-     *
      * @param _T_TRABData_DeletedRows_Update $row
      * @return _T_TRABData_DeletedRows_Update
      */
@@ -60,7 +57,6 @@ class _TDeletedRows extends TTable {
     }
 
     /**
-     *
      * @param list<_T_TRABData_DeletedRows> $rows
      * @return list<_T_TRABData_DeletedRows>
      */
@@ -69,7 +65,6 @@ class _TDeletedRows extends TTable {
     }
 
     // /**
-    //  *
     //  * @param array|null $row
     //  * @return _T_TRABData_DeletedRows|null
     //  */
@@ -88,7 +83,6 @@ class _TDeletedRows extends TTable {
     // }
 
     /**
-     *
      * @param _T_TRABData_DeletedRows_Variant $row
      * @return _T_TRABData_DeletedRows
      */
