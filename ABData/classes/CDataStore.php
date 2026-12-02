@@ -6,6 +6,7 @@ use E, EC,
     EC\Sys,
     EC\Api\CArgs, EC\Api\CResult;
 use EC\Database\MDatabase;
+use Exception;
 
 class CDataStore {
     const Response_Types_Success = 0;
@@ -500,7 +501,11 @@ class CDataStore {
         $this->requestFns[$requestName] = $requestFn;
     }
 
-    public function processRequests(?CDevice $device, array $requests) {
+    /**
+     * @param (callable(Exception): void)|null $onActionErrorListener 
+     */
+    public function processRequests(?CDevice $device, array $requests, 
+            callable|null $onActionErrorListener = null) {
         $response = [
             'actionErrors' => [ '_stdObj' => '' ],
             'type' => self::Response_Types_Success,
@@ -573,6 +578,9 @@ class CDataStore {
             } catch (\Exception $e) {
                 if (EDEBUG)
                     throw $e;
+
+                if ($onActionErrorListener !== null)
+                    $onActionErrorListener($e);
 
                 $success = false;
 
