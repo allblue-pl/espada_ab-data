@@ -4,11 +4,11 @@ defined('_ESPADA') or die(NO_ACCESS);
 use E, EC;
 use EC\Database\TTable;
 use EC\Date\HDate;
+use Exception;
 
 class HABData {
-
     static public function AddDeletedRows(CDevice $device, 
-            TTable $table, array $rows) {
+            TTable $table, array $rows): void {
         $db = $table->getDB();
 
         $deleteRows = [];
@@ -22,11 +22,11 @@ class HABData {
             $deleteRows[] = $deleteRow;
         }
 
-        return (new TDeletedRows($db))->update($deleteRows);
+        (new TDeletedRows($db))->update($deleteRows);
     }
 
     static public function ClearDeviceRows_ByLastSync(EC\Database\MDatabase $db,
-            int $beforeTime) {
+            int $beforeTime): void {
         $localTransaction = false;
         if ($db->transaction_IsAutocommit()) {
             $db->transaction_Start();
@@ -52,21 +52,19 @@ class HABData {
             ]);
         }
 
-        if ($localTransaction) {
-            if (!$db->transaction_Finish(true))
-                throw new \Exception('Cannot commit.');
-        }
+        if ($localTransaction)
+            $db->transaction_Finish(true);
     }
 
     static public function Delete_ByColumn(CDevice $device, EC\Database\TTable $table, 
-            $columnName, $columnValue) {
-        return self::Delete_Where($device, $table, [
+            $columnName, $columnValue): void {
+        self::Delete_Where($device, $table, [
             [ $columnName, '=', $columnValue ],
         ]);
     }
 
     static public function Delete_Where(CDevice $device, EC\Database\TTable $table,
-            array $whereConditions, array &$deletedRows = []) {
+            array $whereConditions, array &$deletedRows = []): void {
         $db = $table->getDB();
 
         $localTransaction = false;
@@ -77,28 +75,28 @@ class HABData {
 
         $deletedRows = $table->select_Where($whereConditions);
         if (count($deletedRows) > 0) {
-            if (!$table->delete_Where($whereConditions)) {
+            try {
+                $table->delete_Where($whereConditions);
+            } catch (Exception $e) {
                 if ($localTransaction)
                     $db->transaction_Finish(false);
-                return false;
+                throw $e;
             }
         }
 
-        if (!self::AddDeletedRows($device, $table, $deletedRows)) {
+        try {
+            self::AddDeletedRows($device, $table, $deletedRows);
+        } catch (Exception $e) {
             if ($localTransaction)
                 $db->transaction_Finish(false);
-            return false;
+            throw $e;
         }
 
-        if ($localTransaction) {
-            if (!$db->transaction_Finish(true))
-                return false;
-        }
-
-        return true;
+        if ($localTransaction)
+            $db->transaction_Finish(true);
     }
 
-    static public function GetTableId(string $tableName) {
+    static public function GetTableId(string $tableName): int {
         if (self::$TableIds === null) {
             self::$TableIds = json_decode(file_get_contents(PATH_PRESETS . 
                     '/ABData/tableIds.json'), true);
@@ -110,7 +108,7 @@ class HABData {
         return self::$TableIds[$tableName];
     }
 
-    static public function GetTableName(int $tableId) {
+    static public function GetTableName(int $tableId): string {
         if (self::$TableIds === null) {
             self::$TableIds = json_decode(file_get_contents(PATH_PRESETS . 
                     '/ABData/tableIds.json'), true);
@@ -123,7 +121,7 @@ class HABData {
         return $tableName;
     }
 
-    static public function ParseUpdateRow(EC\ABData\CDevice $device, &$row) {
+    static public function ParseUpdateRow(EC\ABData\CDevice $device, &$row): void {
         $maxExecutionTime = HDate::Millis_Span_Second * 
                 ini_get('max_execution_time');
 
@@ -135,7 +133,7 @@ class HABData {
     }
 
     static public function Update(CDevice $device, EC\Database\TTable $table, 
-            $rows) {        
+            $rows): void {        
         // $updatedIds = [];
 
         $rows_New = [];
@@ -183,8 +181,7 @@ class HABData {
             }
         }
 
-        if (!$table->update($rows))
-            return false;
+        $table->update($rows);
 
         foreach ($rows_Existing as $row_Existing) {
             $device->updateRow(self::GetTableId($table->getTableName()), 
@@ -196,12 +193,10 @@ class HABData {
                     $row_New['_Id']);
             $device->useId($row_New['_Id']);
         }
-
-        return true;
     }
 
     static public function Update_ByColumns(CDevice $device, EC\Database\TTable $table, 
-            array $whenColumns, array $rows, array $defaultValues = []) {        
+            array $whenColumns, array $rows, array $defaultValues = []): void {        
         $existing_Conditions = [ 'OR', []];
         $rows = array_values($rows);
         for ($i = 0; $i < count($rows); $i++) {
@@ -277,22 +272,17 @@ class HABData {
                 $rows_ForUpdate[] = $row;
         }
 
-        if (!$table->update($rows_ForUpdate)) {
-            return false;
-        }
+        $table->update($rows_ForUpdate);
 
-        foreach ($newIds as $newId) {
+        foreach ($newIds as $newId)
             $device->useId($newId);
-        }
-
-        return true;
     }
 
     static public function Update_Where(CDevice $device, EC\Database\TTable $table, 
-            $values, $whereConditions): bool {
+            $values, $whereConditions): void {
         self::ParseUpdateRow($device, $values);
 
-        return $table->update_Where($values, $whereConditions);
+        $table->update_Where($values, $whereConditions);
     }
 
     static public function ValidateDefault_All(EC\Database\TTable $table, 

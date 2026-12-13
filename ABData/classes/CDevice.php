@@ -6,6 +6,7 @@ use EC\Database\MDatabase;
 use EC\Date\HDate;
 use EC\Hash\HHash;
 use EC\Text\HText;
+use Exception;
 
 class CDevice {
     static public $ExpirationTime       = 15 * HDate::Span_Minute;
@@ -139,7 +140,9 @@ class CDevice {
             ];
         }
 
-        if (!$table->update([ $row_Update ])) {
+        try {
+            $table->update([ $row_Update ]);
+        } catch (Exception $e) {
             if (EDEBUG)
                 throw new \Exception('Cannot update Device row.');
 
@@ -148,10 +151,7 @@ class CDevice {
             return null;
         }
 
-        if (!$db->transaction_Finish(true)) {
-            throw new \Exception("Cannot commit 'Device::CreateNewDevice'" . 
-                    " transaction.");
-        }
+        $db->transaction_Finish(true);
 
         return new CDevice($db, $row_Update['Id'], null, [], 
                 $row_Update['ItemIds_Last'], $row_Update['SystemItemIds_Last'],
@@ -303,11 +303,10 @@ class CDevice {
         if ($this->dbSync === null)
             throw new \Exception('No DB Sync in progress.');
 
-        if (!(new TDevices($this->db))->update([[
+        (new TDevices($this->db))->update([[
             'Id' => $this->id,
             'DBSync' => null,
-                ]]))
-            throw new \Exception("Cannot update devices 'DBSync'.");
+        ]]);
     }
 
     public function dbSync_InProgress() {
@@ -335,14 +334,12 @@ class CDevice {
         }
 
         $dbSync = time() + self::$MaxDBSyncTime;
-        if (!$table->update([[
+        $table->update([[
             'Id' => $this->id,
             'DBSync' => $dbSync,
-                ]]))
-            throw new \Exception("Cannot update devices 'DBSync'.");
+        ]]);
 
-        if (!$this->db->transaction_Finish(true))
-            throw new \Exception("Cannot finish update devices 'DBSync' transaction.");
+        $this->db->transaction_Finish(true);
 
         $this->dbSync = time() + self::$MaxDBSyncTime;
 
@@ -401,7 +398,7 @@ class CDevice {
         $this->lastSync = time();
     }
 
-    public function update() {
+    public function update(): bool {
         /* Can probably be restricted to only used ids assuming that Id has to be used during one transaction. */
         $lastDeclaredItemId = $this->itemIds_Last;
         foreach ($this->itemIds_Declared as $itemId_Declared) {
@@ -415,19 +412,20 @@ class CDevice {
                 $lastSystemItemId = $systemDevice_ItemId_Used;
         }
 
-        $result = (new TDevices($this->db))->update([
-            [
-                'Id' => $this->id,
-                'Expires' => $this->expires === null ? 
-                        null : time() + self::$ExpirationTime,
-                'ItemIds_Last' => $lastDeclaredItemId,
-                'SystemItemIds_Last' => $lastSystemItemId,
-                'LastSync' => $this->lastSync,
-            ],
-        ]);
-
-        if (!$result)
+        try {
+            (new TDevices($this->db))->update([
+                [
+                    'Id' => $this->id,
+                    'Expires' => $this->expires === null ? 
+                            null : time() + self::$ExpirationTime,
+                    'ItemIds_Last' => $lastDeclaredItemId,
+                    'SystemItemIds_Last' => $lastSystemItemId,
+                    'LastSync' => $this->lastSync,
+                ],
+            ]);
+        } catch (Exception $e) {
             return false;
+        }
 
         $this->itemIds_Last = $lastDeclaredItemId;
         $this->systemDevice_ItemIds_Last = $lastSystemItemId;

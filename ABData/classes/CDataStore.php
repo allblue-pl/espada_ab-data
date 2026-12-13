@@ -186,8 +186,7 @@ class CDataStore {
             }
         }
 
-        if (!(new TDeviceRows($this->db))->insert($rDeviceRows_New))
-            throw new \Exception('Cannot update device rows.');
+        (new TDeviceRows($this->db))->insert($rDeviceRows_New);
 
         return $updateData;
     }
@@ -332,11 +331,10 @@ class CDataStore {
             $partLength = min(count($deviceRows_DeletePairs), 
                     self::MaxDeleteRows);
             $part = array_splice($deviceRows_DeletePairs, 0, $partLength);
-            if (!(new TDeviceRows($this->db))->delete_Where([
+            (new TDeviceRows($this->db))->delete_Where([
                 [ 'DeviceId', '=', $device->getId() ],
                 [ 'OR' => $part ],
-                    ]))
-                throw new \Exception('Cannot delete device rows.');
+            ]);
         }
         /* / Update DeviceRows */
 
@@ -442,7 +440,9 @@ class CDataStore {
         }
 
         if ($success) {
-            if (!(new TDeviceRequests($this->db))->update($rDeviceRequests)) {
+            try {
+                (new TDeviceRequests($this->db))->update($rDeviceRequests);
+            } catch (Exception $e) {
                 $success = false;
             
                 $response['type'] = self::Response_Types_Error;
@@ -462,7 +462,9 @@ class CDataStore {
         }
 
         if ($localTransaction) {
-            if (!$this->db->transaction_Finish($success)) {
+            try {
+                $this->db->transaction_Finish($success);
+            } catch (Exception $e) {
                 $response['type'] = self::Response_Types_Error;
                 $response['message'] = "Cannot commit changes to db.";
             }
@@ -649,7 +651,9 @@ class CDataStore {
         }
 
         if ($localTransaction) {
-            if (!$this->db->transaction_Finish($success)) {
+            try {
+                $this->db->transaction_Finish($success);
+            } catch (Exception $e) {
                 $response['type'] = self::Response_Types_Error;
                 $response['errorMessage'] = "Cannot commit changes to db.";
             }

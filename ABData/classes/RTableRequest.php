@@ -4,6 +4,7 @@ defined('_ESPADA') or die(NO_ACCESS);
 use E, EC;
 use EC\Database\MDatabase;
 use EC\Database\TTable;
+use Exception;
 use FFI\CData;
 
 class RTableRequest extends RRequest {
@@ -12,7 +13,7 @@ class RTableRequest extends RRequest {
 
 
     static public function Table_Select(EC\Database\TTable $table, array $args, 
-            ?string &$error) : ?array {
+            ?string &$error) : array|null {
         // foreach ($args as $argName => $arg) {
         //     if (!in_array($argName, self::$ArgNames)) {
         //         $error = "Unknown arg '{$argName}'.";
@@ -126,14 +127,16 @@ class RTableRequest extends RRequest {
         });
     }
 
-    public function action_Delete(CDevice $device, array $args, ?int $schemeVersion) {
+    public function action_Delete(CDevice $device, array $args, ?int $schemeVersion): array {
         $rows = $this->table->select_Where($args['where']);
 
-        if (!HABData::Delete_Where($device, $this->table, $args['where'])) {
+        try {
+            HABData::Delete_Where($device, $this->table, $args['where']);
+        } catch (Exception $e) {
             return [
                 'success' => false,
                 'error' => EDEBUG ? 
-                    $this->db->getError() :
+                    $e->getMessage() :
                     'Cannot delete rows.',
             ];
         }
@@ -148,10 +151,12 @@ class RTableRequest extends RRequest {
             ];
         }
 
-        if (!(new TDeletedRows($this->db))->update($rDeletedRows)) {
+        try {
+            (new TDeletedRows($this->db))->update($rDeletedRows);
+        } catch (Exception $e) {
             return [
                 'success' => false,
-                'error' => "Cannot update 'DeletedRows': " . $this->db->getError(),
+                'error' => "Cannot update 'DeletedRows': " . $e->getMessage(),
             ];
         } 
 
@@ -161,7 +166,7 @@ class RTableRequest extends RRequest {
         ];
     }
 
-    public function action_Row(CDevice $device, array $args, ?int $schemeVersion) {
+    public function action_Row(CDevice $device, array $args, ?int $schemeVersion): array {
         return [
             'success' => true,
             'row' => $this->table->row_Where($args['where']),
@@ -169,7 +174,7 @@ class RTableRequest extends RRequest {
         ];
     }
 
-    public function action_Select(CDevice $device, array $args, ?int $schemeVersion) {
+    public function action_Select(CDevice $device, array $args, ?int $schemeVersion): array {
         if (!$args['permitted'])
             return [];
 
@@ -188,7 +193,7 @@ class RTableRequest extends RRequest {
         ];
     }
 
-    public function action_Update(CDevice $device, array $args, ?int $schemeVersion) {
+    public function action_Update(CDevice $device, array $args, ?int $schemeVersion): array {
         if (count($args['rows']) === 0) {
             return [
                 'success' => true,
@@ -216,29 +221,34 @@ class RTableRequest extends RRequest {
         //     $rows[] = $args_Row;
         // }
 
-        $result = [
-            'success' => HABData::Update($device, $this->table, $args['rows']),
+        try {
+            HABData::Update($device, $this->table, $args['rows']);
+        } catch (Exception $e) {
+            return [
+                "success" => false,
+                "error" => EDEBUG ?
+                    $e->getMessage() :
+                    "Cannot update rows.",
+            ];
+        }
+
+        return [
+            'success' => true, 
             'error' => null,
         ];
-
-        $result['error'] = EDEBUG ?
-                    $this->db->getError() :
-                    'Cannot update rows.';
-
-        return $result;
     }
 
-    public function getDB() {
+    public function getDB(): MDatabase {
         return $this->db;
     }
 
-    public function getTable() {
+    public function getTable(): TTable {
         return $this->table;
     }
 
 
     private function join(CDevice $device, array $rows, array $args, 
-            ?int $schemeVersion) {
+            ?int $schemeVersion): array {
         foreach ($args['join'] as $join) {
             $tableRequest = $this->dataStore->getRequest($join['table']);
             if (!($tableRequest instanceof RTableRequest))
@@ -350,7 +360,7 @@ class RTableRequest extends RRequest {
 
 
     /* RRequest */
-    public function getDeviceRowIds(CDevice $device) : array {
+    public function getDeviceRowIds(CDevice $device): array {
         $rows = (new TDeviceRows($this->db))->select_Where([
             [ 'DeviceId', '=', $device->getId() ],
             [ 'TableId', '=', HABData::GetTableId($this->table->getTableName()) ],
