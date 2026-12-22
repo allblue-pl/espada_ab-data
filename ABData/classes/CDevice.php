@@ -144,7 +144,7 @@ class CDevice {
             $table->update([ $row_Update ]);
         } catch (Exception $e) {
             if (EDEBUG)
-                throw new \Exception('Cannot update Device row.');
+                throw $e;
 
             $db->transaction_Finish(false);
 
