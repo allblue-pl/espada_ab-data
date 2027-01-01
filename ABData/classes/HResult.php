@@ -2,6 +2,7 @@
 defined('_ESPADA') or die(NO_ACCESS);
 
 use E, EC;
+use E\Config;
 
 class HResult {
     static public function Failure(array $data = []): array {
@@ -19,7 +20,7 @@ class HResult {
         if (!array_key_exists('_message', $data))
             $data['_message'] = '';
         
-        if (!EDEBUG) {
+        if (!EDEBUG || Config::IsType("dev")) {
             if (array_key_exists('_debug', $data))
                 unset($data['_debug']);
         }
